@@ -1,0 +1,43 @@
+name: MLOps CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  train_and_track:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          
+      # --- MLflow Setup (Crucial for CI/CD) ---
+      # In a simple project, MLflow logs artifacts locally (mlruns folder).
+      # For a real project, you'd configure a remote MLflow Tracking Server here 
+      # using environment variables (MLFLOW_TRACKING_URI).
+      
+      - name: Run ML Training and MLflow Tracking
+        run: python src/train.py
+
+      - name: Upload MLflow Artifacts
+        # This step saves the 'mlruns' folder as a GitHub Action artifact 
+        # so you can download and inspect the logged model and metrics.
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-artifacts
+          path: mlruns/
+          retention-days: 5
